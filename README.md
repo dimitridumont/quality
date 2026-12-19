@@ -100,7 +100,7 @@ npx commitlint --edit "$1"
 
 ### GitHub Actions
 
-One workflow, called by every project: secret scan over the whole history (with `.betterleaks.toml` when the project has one), `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, tests and knip when the project has them, then the build.
+One workflow, called by every project: secret scan over the whole history (with `.betterleaks.toml` when the project has one), actionlint and zizmor on the workflows, `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, tests and knip when the project has them, then the build.
 
 ```yaml
 # .github/workflows/verification.yml
@@ -126,6 +126,8 @@ jobs:
             contents: read
         uses: dimitridumont/quality/.github/workflows/verification.yml@<commit SHA of the tag> # vX.Y.Z
 ```
+
+A zizmor finding that is accepted on purpose gets a `# zizmor: ignore[<audit>]` comment on its line.
 
 Pin the commit SHA of a version tag. Dependabot moves the pin when a new version is tagged: give each project a `.github/dependabot.yml` with the `github-actions` ecosystem.
 
