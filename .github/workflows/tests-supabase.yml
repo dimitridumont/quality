@@ -1,0 +1,38 @@
+name: Tests Supabase
+
+# Appelé par les projets qui testent leur base : Supabase local, puis npm run test:supabase.
+on:
+    workflow_call:
+
+permissions:
+    contents: read
+
+jobs:
+    eprouver:
+        runs-on: ubuntu-26.04
+        timeout-minutes: 30
+
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+              with:
+                  cache: npm
+                  node-version: 24
+
+            - run: npm ci
+
+            - run: >
+                  npx supabase start
+                  --exclude studio,postgres-meta,edge-runtime,logflare,vector,realtime,mailpit
+
+            - run: >
+                  npx supabase status -o env
+                  --override-name api.url=NEXT_PUBLIC_SUPABASE_URL
+                  --override-name auth.publishable_key=NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+                  --override-name auth.secret_key=SUPABASE_SECRET_KEY
+                  > .env.local
+
+            - run: npm run test:supabase
