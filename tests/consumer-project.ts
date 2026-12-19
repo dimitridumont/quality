@@ -10,6 +10,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 import { ESLint } from "eslint"
+import ts from "typescript"
 
 import modules from "../eslint.modules.mjs"
 
@@ -71,4 +72,33 @@ export const lintConsumerProject = (files: Files) =>
 			overrideConfigFile: join(QUALITY, "eslint.config.mjs"),
 		})
 		return ruleIdsByFile(root, await eslint.lintFiles(Object.keys(files)))
+	})
+
+export const typecheckConsumerProject = (files: Files) =>
+	inConsumerProject(files, (root) => {
+		const { config: tsconfig } = ts.readConfigFile(
+			join(root, "tsconfig.json"),
+			ts.sys.readFile,
+		)
+		const { fileNames, options } = ts.parseJsonConfigFileContent(
+			tsconfig,
+			ts.sys,
+			root,
+		)
+		const program = ts.createProgram({
+			options: { ...options, incremental: false },
+			rootNames: fileNames,
+		})
+		return new Map(
+			Object.keys(files).map((file) => [
+				file,
+				ts
+					.getPreEmitDiagnostics(
+						program,
+						program.getSourceFile(join(root, file)),
+					)
+					.map(({ code }) => code)
+					.toSorted((left, right) => left - right),
+			]),
+		)
 	})
