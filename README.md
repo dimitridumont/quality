@@ -111,8 +111,10 @@ jobs:
         permissions:
             actions: read
             contents: read
-        uses: dimitridumont/quality/.github/workflows/verification.yml@main
+        uses: dimitridumont/quality/.github/workflows/verification.yml@<commit SHA of the tag> # vX.Y.Z
 ```
+
+Pin the commit SHA of a version tag. Dependabot moves the pin when a new version is tagged: give each project a `.github/dependabot.yml` with the `github-actions` ecosystem.
 
 Add `with: { build: false }` when the build needs variables the CI does not have: the types are then checked with `next typegen` and `tsc`.
 

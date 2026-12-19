@@ -1,6 +1,6 @@
 {
 	"name": "@hexa-web/quality",
-	"version": "2.2.1",
+	"version": "2.3.0",
 	"description": "Shared ESLint, Prettier, TypeScript, lint-staged and commitlint configs for Hexa Web projects",
 	"license": "MIT",
 	"type": "module",
