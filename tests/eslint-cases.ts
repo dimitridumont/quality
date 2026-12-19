@@ -72,11 +72,20 @@ export const CASES: Case[] = [
 	{
 		code: 'import { readFileSync } from "node:fs"\n\nexport const name = "quality"\n',
 		file: "src/unused.ts",
-		ruleIds: [
-			"@typescript-eslint/no-unused-vars",
-			"unused-imports/no-unused-imports",
-		],
+		ruleIds: ["unused-imports/no-unused-imports"],
 		situation: "an import is unused",
+	},
+	{
+		code: "export const total = (amount: number) => {\n\tconst rate = 2\n\n\treturn amount\n}\n",
+		file: "src/total.ts",
+		ruleIds: ["unused-imports/no-unused-vars"],
+		situation: "a variable is unused",
+	},
+	{
+		code: "export const handle = (_event: string) => 1\n",
+		file: "src/handle.ts",
+		ruleIds: [],
+		situation: "an unused argument starts with an underscore",
 	},
 	{
 		code: 'export const Title = () => <h1 className={"title"} />\n',
