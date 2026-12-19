@@ -1,6 +1,6 @@
 {
 	"name": "@hexa-web/quality",
-	"version": "2.0.0",
+	"version": "2.1.0",
 	"description": "Shared ESLint, Prettier, TypeScript and lint-staged configs for Hexa Web projects",
 	"license": "MIT",
 	"type": "module",
@@ -24,6 +24,8 @@
 		"eslint-plugin-perfectionist": "^5.14.0",
 		"eslint-plugin-prettier": "^5.5.7",
 		"eslint-plugin-unused-imports": "^4.4.1",
+		"husky": "^9.1.7",
+		"lint-staged": "^17.7.0",
 		"prettier": "^3.10.3",
 		"prettier-plugin-tailwindcss": "^0.8.1"
 	},

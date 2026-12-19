@@ -37,13 +37,27 @@ export { default } from "@hexa-web/quality/eslint"
 }
 ```
 
-### lint-staged
+### lint-staged and husky
+
+Both tools ship with this package: do not add them to the project's `devDependencies`.
 
 ```json
 // package.json
 {
-  "lint-staged": "@hexa-web/quality/lint-staged"
+  "scripts": {
+    "prepare": "husky"
+  }
 }
+```
+
+```js
+// lint-staged.config.mjs
+export { default } from "@hexa-web/quality/lint-staged"
+```
+
+```sh
+# .husky/pre-commit
+npx lint-staged
 ```
 
 ### .prettierignore
