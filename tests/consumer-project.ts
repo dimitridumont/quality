@@ -18,6 +18,16 @@ const QUALITY = fileURLToPath(new URL("..", import.meta.url))
 
 type Files = Record<string, string>
 
+export const filesOf = (cases: { code: string; file: string }[]) => {
+	const files = Object.fromEntries(
+		cases.map(({ code, file }) => [file, code]),
+	)
+	if (Object.keys(files).length !== cases.length) {
+		throw new Error("Each case needs its own file name")
+	}
+	return files
+}
+
 const writeProject = (root: string, files: Files) => {
 	const all: Files = {
 		"package.json": JSON.stringify({

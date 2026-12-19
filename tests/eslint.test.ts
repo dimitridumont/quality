@@ -1,15 +1,13 @@
 import { beforeAll, describe, expect, it } from "vitest"
 
-import { lintConsumerProject } from "./consumer-project"
+import { filesOf, lintConsumerProject } from "./consumer-project"
 import { CASES } from "./eslint-cases"
 
 describe("eslint config", () => {
 	let ruleIds: Awaited<ReturnType<typeof lintConsumerProject>>
 
 	beforeAll(async () => {
-		ruleIds = await lintConsumerProject(
-			Object.fromEntries(CASES.map(({ code, file }) => [file, code])),
-		)
+		ruleIds = await lintConsumerProject(filesOf(CASES))
 	}, 60_000)
 
 	it.each(CASES)(

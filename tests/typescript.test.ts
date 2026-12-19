@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest"
 
-import { typecheckConsumerProject } from "./consumer-project"
+import { filesOf, typecheckConsumerProject } from "./consumer-project"
 
 const CASES = [
 	{
@@ -39,9 +39,7 @@ describe("typescript config", () => {
 	let codes: Awaited<ReturnType<typeof typecheckConsumerProject>>
 
 	beforeAll(async () => {
-		codes = await typecheckConsumerProject(
-			Object.fromEntries(CASES.map(({ code, file }) => [file, code])),
-		)
+		codes = await typecheckConsumerProject(filesOf(CASES))
 	}, 60_000)
 
 	it.each(CASES)(
