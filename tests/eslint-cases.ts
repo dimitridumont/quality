@@ -2,6 +2,8 @@ type Case = { code: string; file: string; ruleIds: string[]; situation: string }
 
 const VITEST_IMPORT = 'import { expect, it } from "vitest"\n\n'
 
+const FAIL = 'const fail = () => {\n\tthrow new Error("Invalid value")\n}\n\n'
+
 export const CASES: Case[] = [
 	{
 		code: "export const double = (value: number) => value * 2\n",
@@ -104,6 +106,65 @@ export const CASES: Case[] = [
 		file: "src/mock.test.ts",
 		ruleIds: ["vitest/no-restricted-vi-methods"],
 		situation: "a test uses vi.fn",
+	},
+	...[
+		["toBeTruthy", "expect(2 * 2).toBeTruthy()"],
+		["toBeFalsy", "expect(2 * 0).toBeFalsy()"],
+		["toBeDefined", "expect(2 * 2).toBeDefined()"],
+		["toHaveLength", "expect([2 * 2]).toHaveLength(1)"],
+		["toContain", "expect([2 * 2]).toContain(4)"],
+		[
+			"toContainEqual",
+			"expect([{ value: 4 }]).toContainEqual({ value: 4 })",
+		],
+		["toBeInstanceOf", "expect(new Date(0)).toBeInstanceOf(Date)"],
+		["not.toThrow", "expect(() => 2 * 2).not.toThrow()"],
+		["not.toThrowError", "expect(() => 2 * 2).not.toThrowError()"],
+		["not.toContain", "expect([2 * 2]).not.toContain(5)"],
+	].map(([matcher, assertion]) => ({
+		code: `${VITEST_IMPORT}it("should double the value when it is positive", () => {\n\t${assertion}\n})\n`,
+		file: `src/${matcher}.test.ts`,
+		ruleIds: ["vitest/no-restricted-matchers"],
+		situation: `a test asserts with ${matcher}`,
+	})),
+	...[
+		["resolves.toBeDefined", "Promise.resolve(4)).resolves.toBeDefined()"],
+		[
+			"rejects.toBeInstanceOf",
+			"Promise.reject(new Error())).rejects.toBeInstanceOf(Error)",
+		],
+		[
+			"resolves.not.toBeFalsy",
+			"Promise.resolve(4)).resolves.not.toBeFalsy()",
+		],
+		[
+			"rejects.not.toBeTruthy",
+			"Promise.reject(new Error())).rejects.not.toBeTruthy()",
+		],
+		["resolves.not.toThrow", "Promise.resolve(4)).resolves.not.toThrow()"],
+	].map(([matcher, assertion]) => ({
+		code: `${VITEST_IMPORT}it("should double the value when it is positive", async () => {\n\tawait expect(${assertion}\n})\n`,
+		file: `src/${matcher}.test.ts`,
+		ruleIds: ["vitest/no-restricted-matchers"],
+		situation: `a test asserts with ${matcher}`,
+	})),
+	{
+		code: `${VITEST_IMPORT}${FAIL}it("should throw when the value is invalid", () => {\n\texpect(fail).toThrow()\n})\n`,
+		file: "src/throw.test.ts",
+		ruleIds: ["vitest/require-to-throw-message"],
+		situation: "a test expects an error without its message",
+	},
+	{
+		code: `${VITEST_IMPORT}it("should reject when the value is invalid", async () => {\n\tawait expect(Promise.reject(new Error("Invalid value"))).rejects.toThrow()\n})\n`,
+		file: "src/rejection.test.ts",
+		ruleIds: ["vitest/require-to-throw-message"],
+		situation: "a test expects a rejection without its message",
+	},
+	{
+		code: `${VITEST_IMPORT}${FAIL}it("should throw when the value is invalid", () => {\n\texpect(fail).toThrow("Invalid value")\n})\n`,
+		file: "src/message.test.ts",
+		ruleIds: [],
+		situation: "a test expects an error with its message",
 	},
 	{
 		code: `${VITEST_IMPORT}it("should double the value when it is positive", () => {\n\texpect(2 * 2).toBe(4)\n\texpect(3 * 2).toBe(6)\n})\n`,

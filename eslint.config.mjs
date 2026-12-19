@@ -7,6 +7,36 @@ import eslintPluginPrettier from "eslint-plugin-prettier/recommended"
 import unusedImports from "eslint-plugin-unused-imports"
 import { defineConfig, globalIgnores } from "eslint/config"
 
+const EXACT_VALUE = "Assert the exact value with toEqual or toBe."
+const RETURNED_VALUE = "Assert the value the call returns."
+
+const prefixed = (modifiers, messages) =>
+	modifiers.flatMap((modifier) =>
+		Object.entries(messages).map(([matcher, message]) => [
+			`${modifier}${matcher}`,
+			message,
+		]),
+	)
+
+const weakMatchers = Object.fromEntries([
+	...prefixed(
+		["", "not.", "resolves.", "rejects.", "resolves.not.", "rejects.not."],
+		{
+			toBeDefined: EXACT_VALUE,
+			toBeFalsy: EXACT_VALUE,
+			toBeInstanceOf: EXACT_VALUE,
+			toBeTruthy: EXACT_VALUE,
+			toContain: EXACT_VALUE,
+			toContainEqual: EXACT_VALUE,
+			toHaveLength: EXACT_VALUE,
+		},
+	),
+	...prefixed(["not.", "resolves.not."], {
+		toThrow: RETURNED_VALUE,
+		toThrowError: RETURNED_VALUE,
+	}),
+])
+
 const eslintConfig = defineConfig([
 	...nextVitals,
 	...nextTs,
@@ -71,6 +101,7 @@ const eslintConfig = defineConfig([
 			"vitest/no-disabled-tests": "error",
 			"vitest/no-focused-tests": "error",
 			"vitest/no-identical-title": "error",
+			"vitest/no-restricted-matchers": ["error", weakMatchers],
 			"vitest/no-restricted-vi-methods": [
 				"error",
 				{
@@ -83,6 +114,7 @@ const eslintConfig = defineConfig([
 				},
 			],
 			"vitest/no-standalone-expect": "error",
+			"vitest/require-to-throw-message": "error",
 			"vitest/valid-expect": ["error", { alwaysAwait: true }],
 			"vitest/valid-title": [
 				"error",
