@@ -1,6 +1,6 @@
 # @hexa-web/quality
 
-Shared ESLint, Prettier, TypeScript and lint-staged configs for Hexa Web projects.
+Shared ESLint, Prettier, TypeScript, lint-staged and commitlint configs for Hexa Web projects.
 
 ## Install
 
@@ -58,6 +58,20 @@ export { default } from "@hexa-web/quality/lint-staged"
 ```sh
 # .husky/pre-commit
 npx lint-staged
+```
+
+### commitlint
+
+Checks each commit message against Conventional Commits. Line lengths and subject case are not checked. The tool ships with this package.
+
+```js
+// commitlint.config.mjs
+export { default } from "@hexa-web/quality/commitlint"
+```
+
+```sh
+# .husky/commit-msg
+npx commitlint --edit "$1"
 ```
 
 ### .prettierignore
