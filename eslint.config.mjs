@@ -55,10 +55,22 @@ const eslintConfig = defineConfig([
 		files: ["**/*.{ts,tsx,mts,cts}"],
 		languageOptions: { parserOptions: { projectService: true } },
 		rules: {
+			"@typescript-eslint/await-thenable": "error",
+			"@typescript-eslint/no-array-delete": "error",
+			"@typescript-eslint/no-duplicate-type-constituents": "error",
 			"@typescript-eslint/no-floating-promises": "error",
+			"@typescript-eslint/no-implied-eval": "error",
 			"@typescript-eslint/no-misused-promises": [
 				"error",
 				{ checksVoidReturn: { attributes: false } },
+			],
+			"@typescript-eslint/no-redundant-type-constituents": "error",
+			"@typescript-eslint/only-throw-error": "error",
+			"@typescript-eslint/prefer-promise-reject-errors": "error",
+			"@typescript-eslint/restrict-plus-operands": "error",
+			"@typescript-eslint/return-await": [
+				"error",
+				"error-handling-correctness-only",
 			],
 			"@typescript-eslint/switch-exhaustiveness-check": "error",
 		},
