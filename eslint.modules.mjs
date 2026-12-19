@@ -1,5 +1,7 @@
 import { readdirSync } from "node:fs"
 
+import { defineConfig } from "eslint/config"
+
 const REMONTER_UN_DOSSIER = {
 	message:
 		"Importer par @/…, jamais en remontant d'un dossier : les frontières ne se vérifient que sur @/. Voir docs/architecture.md.",
@@ -97,12 +99,12 @@ const modules = (urlDeLaConfig) => {
 		.filter((entree) => entree.isDirectory() && entree.name !== "shared")
 		.map(({ name }) => name)
 
-	return [
+	return defineConfig([
 		sansRemonter,
 		domaineIsole,
 		infrastructurePrivee,
 		...ids.map(frontieresDuModule),
-	]
+	])
 }
 
 export default modules
