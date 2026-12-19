@@ -21,6 +21,25 @@ const eslintConfig = defineConfig([
 		},
 	},
 	{
+		files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
+		rules: {
+			"max-depth": ["error", 2],
+			"no-else-return": ["error", { allowElseIf: false }],
+			"no-restricted-syntax": [
+				"error",
+				{
+					message:
+						"Use a union of string literals or an `as const` object.",
+					selector: "TSEnumDeclaration",
+				},
+				{
+					message: "Use functions and plain objects.",
+					selector: "ClassDeclaration",
+				},
+			],
+		},
+	},
+	{
 		plugins: {
 			"unused-imports": unusedImports,
 		},
@@ -80,7 +99,13 @@ const eslintConfig = defineConfig([
 			],
 		},
 	},
-	globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "public/**"]),
+	globalIgnores([
+		".next/**",
+		"out/**",
+		"build/**",
+		"next-env.d.ts",
+		"public/**",
+	]),
 ])
 
 export default eslintConfig
