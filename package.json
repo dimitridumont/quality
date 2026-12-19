@@ -1,11 +1,12 @@
 {
 	"name": "@hexa-web/quality",
-	"version": "2.3.0",
+	"version": "2.4.0",
 	"description": "Shared ESLint, Prettier, TypeScript, lint-staged and commitlint configs for Hexa Web projects",
 	"license": "MIT",
 	"type": "module",
 	"exports": {
 		"./eslint": "./eslint.config.mjs",
+		"./eslint/modules": "./eslint.modules.mjs",
 		"./prettier": "./prettier.config.mjs",
 		"./tsconfig": "./tsconfig.json",
 		"./lint-staged": "./lint-staged.config.mjs",
@@ -13,6 +14,7 @@
 	},
 	"files": [
 		"eslint.config.mjs",
+		"eslint.modules.mjs",
 		"prettier.config.mjs",
 		"tsconfig.json",
 		"lint-staged.config.mjs",

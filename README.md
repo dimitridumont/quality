@@ -17,6 +17,17 @@ npm install dimitridumont/quality
 export { default } from "@hexa-web/quality/eslint"
 ```
 
+Projects split into `src/modules/<module>/{domain,application,infrastructure,presentation}` add the boundary rules. A module reaches another one only through its `domain/**` or its `<module>.composition.ts`, and the domain imports nothing but `@/modules/shared`.
+
+```js
+// eslint.config.mjs
+import quality from "@hexa-web/quality/eslint"
+import modules from "@hexa-web/quality/eslint/modules"
+import { defineConfig } from "eslint/config"
+
+export default defineConfig([...quality, ...modules(import.meta.url)])
+```
+
 ### Prettier
 
 ```json
@@ -87,7 +98,7 @@ npx commitlint --edit "$1"
 
 ### GitHub Actions
 
-One workflow, called by every project: secret scan over the whole history, `npm audit` on production dependencies when the lockfile changed, lint, tests and knip when the project has them, then the build.
+One workflow, called by every project: secret scan over the whole history (with `.betterleaks.toml` when the project has one), `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, tests and knip when the project has them, then the build.
 
 ```yaml
 # .github/workflows/verification.yml
@@ -117,6 +128,25 @@ jobs:
 Pin the commit SHA of a version tag. Dependabot moves the pin when a new version is tagged: give each project a `.github/dependabot.yml` with the `github-actions` ecosystem.
 
 Add `with: { build: false }` when the build needs variables the CI does not have: the types are then checked with `next typegen` and `tsc`.
+
+Two more inputs, both `true` by default:
+
+- `audit: false` delivers despite a vulnerability in production dependencies, for example from a `workflow_dispatch` input.
+- `typecheck: false` skips `tsc` when `build` is `false` and another job already builds the project.
+
+Projects that test their database call a second workflow. It starts Supabase locally, writes its keys to `.env.local` and runs `npm run test:supabase`.
+
+```yaml
+jobs:
+    eprouver:
+        uses: dimitridumont/quality/.github/workflows/tests-supabase.yml@<commit SHA of the tag> # vX.Y.Z
+```
+
+A deployment job that is re-run stops when `main` has moved on since its commit:
+
+```yaml
+            - uses: dimitridumont/quality/.github/actions/dernier-commit@<commit SHA of the tag> # vX.Y.Z
+```
 
 ### Claude Code
 
