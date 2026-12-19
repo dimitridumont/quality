@@ -1,0 +1,150 @@
+type Case = { code: string; file: string; ruleIds: string[]; situation: string }
+
+const VITEST_IMPORT = 'import { expect, it } from "vitest"\n\n'
+
+export const CASES: Case[] = [
+	{
+		code: "export const double = (value: number) => value * 2\n",
+		file: "src/double.ts",
+		ruleIds: [],
+		situation: "the code follows every rule",
+	},
+	{
+		code: "const send = async () => {\n\tawait Promise.resolve()\n}\n\nexport const Form = () => <form onSubmit={send} />\n",
+		file: "src/form.tsx",
+		ruleIds: [],
+		situation: "a JSX event handler is async",
+	},
+	{
+		code: "const load = async () => {\n\tawait Promise.resolve()\n}\n\nexport const start = () => {\n\tload()\n}\n",
+		file: "src/start.ts",
+		ruleIds: ["@typescript-eslint/no-floating-promises"],
+		situation: "a promise is neither awaited nor handled",
+	},
+	{
+		code: 'type State = "done" | "open"\n\nexport const label = (state: State) => {\n\tswitch (state) {\n\t\tcase "open":\n\t\t\treturn "Open"\n\t}\n}\n',
+		file: "src/label.ts",
+		ruleIds: ["@typescript-eslint/switch-exhaustiveness-check"],
+		situation: "a switch misses a member of the union",
+	},
+	{
+		code: "enum State {\n\tOpen,\n}\n\nexport { State }\n",
+		file: "src/state.ts",
+		ruleIds: ["no-restricted-syntax"],
+		situation: "an enum is declared",
+	},
+	{
+		code: "export class Account {}\n",
+		file: "src/account.ts",
+		ruleIds: ["no-restricted-syntax"],
+		situation: "a class is declared",
+	},
+	{
+		code: "export const pick = (a: boolean, b: boolean, c: boolean) => {\n\tif (a) {\n\t\tif (b) {\n\t\t\tif (c) {\n\t\t\t\treturn 1\n\t\t\t}\n\t\t}\n\t}\n\treturn 0\n}\n",
+		file: "src/pick.ts",
+		ruleIds: ["max-depth"],
+		situation: "blocks are nested three levels deep",
+	},
+	{
+		code: "export const sign = (positive: boolean) => {\n\tif (positive) {\n\t\treturn 1\n\t} else {\n\t\treturn -1\n\t}\n}\n",
+		file: "src/sign.ts",
+		ruleIds: ["no-else-return"],
+		situation: "an else follows a return",
+	},
+	{
+		code: 'console.log("ready")\n',
+		file: "src/log.ts",
+		ruleIds: ["no-console"],
+		situation: "console.log is called in src",
+	},
+	{
+		code: 'console.error("failed")\n',
+		file: "src/error.ts",
+		ruleIds: [],
+		situation: "console.error is called in src",
+	},
+	{
+		code: 'console.log("ready")\n',
+		file: "scripts/log.ts",
+		ruleIds: [],
+		situation: "console.log is called outside src",
+	},
+	{
+		code: 'import { readFileSync } from "node:fs"\n\nexport const name = "quality"\n',
+		file: "src/unused.ts",
+		ruleIds: [
+			"@typescript-eslint/no-unused-vars",
+			"unused-imports/no-unused-imports",
+		],
+		situation: "an import is unused",
+	},
+	{
+		code: 'export const Title = () => <h1 className={"title"} />\n',
+		file: "src/title.tsx",
+		ruleIds: ["react/jsx-curly-brace-presence"],
+		situation: "a string prop is wrapped in braces",
+	},
+	{
+		code: `${VITEST_IMPORT}it("should double the value when it is positive", () => {\n\texpect(2 * 2).toBe(4)\n})\n`,
+		file: "src/double.test.ts",
+		ruleIds: [],
+		situation: "a test follows every rule",
+	},
+	{
+		code: 'import { expect, it, vi } from "vitest"\n\nit("should keep the callback when it is stored", () => {\n\tconst callback = vi.fn()\n\n\texpect(callback).toBe(callback)\n})\n',
+		file: "src/mock.test.ts",
+		ruleIds: ["vitest/no-restricted-vi-methods"],
+		situation: "a test uses vi.fn",
+	},
+	{
+		code: `${VITEST_IMPORT}it("should double the value when it is positive", () => {\n\texpect(2 * 2).toBe(4)\n\texpect(3 * 2).toBe(6)\n})\n`,
+		file: "src/expects.test.ts",
+		ruleIds: ["vitest/max-expects"],
+		situation: "a test has two expects",
+	},
+	{
+		code: `${VITEST_IMPORT}it("doubles the value", () => {\n\texpect(2 * 2).toBe(4)\n})\n`,
+		file: "src/title.test.ts",
+		ruleIds: ["vitest/valid-title"],
+		situation: "a test title does not start with should",
+	},
+	{
+		code: `${VITEST_IMPORT}it.only("should double the value when it is positive", () => {\n\texpect(2 * 2).toBe(4)\n})\n`,
+		file: "src/only.test.ts",
+		ruleIds: ["vitest/no-focused-tests"],
+		situation: "a test is focused",
+	},
+	{
+		code: `${VITEST_IMPORT}it("should reject when the input is empty", () => {\n\texpect(Promise.reject(new Error("empty"))).rejects.toThrow("empty")\n})\n`,
+		file: "src/rejects.test.ts",
+		ruleIds: [
+			"@typescript-eslint/no-floating-promises",
+			"vitest/valid-expect",
+		],
+		situation: "an async expect is not awaited",
+	},
+	{
+		code: 'import { useState } from "react"\n\nexport const hook = useState\n',
+		file: "src/modules/billing/domain/hook.ts",
+		ruleIds: ["no-restricted-imports"],
+		situation: "the domain imports react",
+	},
+	{
+		code: 'import { invoices } from "@/modules/sales/infrastructure/invoices"\n\nexport const list = invoices\n',
+		file: "src/modules/billing/application/list.ts",
+		ruleIds: ["no-restricted-imports"],
+		situation: "a module imports the infrastructure of another module",
+	},
+	{
+		code: 'import { invoice } from "@/modules/sales/domain/invoice"\n\nexport const read = invoice\n',
+		file: "src/modules/billing/application/read.ts",
+		ruleIds: [],
+		situation: "a module imports the domain of another module",
+	},
+	{
+		code: 'import { double } from "../double"\n\nexport const twice = double\n',
+		file: "src/modules/billing/domain/twice.ts",
+		ruleIds: ["no-restricted-imports"],
+		situation: "an import climbs up a folder",
+	},
+]

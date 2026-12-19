@@ -1,0 +1,66 @@
+import {
+	mkdirSync,
+	mkdtempSync,
+	rmSync,
+	symlinkSync,
+	writeFileSync,
+} from "node:fs"
+import { tmpdir } from "node:os"
+import { dirname, join } from "node:path"
+import { fileURLToPath, pathToFileURL } from "node:url"
+
+import { ESLint } from "eslint"
+
+import modules from "../eslint.modules.mjs"
+
+const QUALITY = fileURLToPath(new URL("..", import.meta.url))
+
+type Files = Record<string, string>
+
+const writeProject = (root: string, files: Files) => {
+	const all: Files = {
+		"package.json": JSON.stringify({
+			prettier: join(QUALITY, "prettier.config.mjs"),
+			type: "module",
+		}),
+		"tsconfig.json": JSON.stringify({
+			extends: join(QUALITY, "tsconfig.json"),
+			include: ["**/*.ts", "**/*.tsx"],
+		}),
+		...files,
+	}
+	Object.entries(all).forEach(([path, content]) => {
+		mkdirSync(dirname(join(root, path)), { recursive: true })
+		writeFileSync(join(root, path), content)
+	})
+	symlinkSync(
+		join(QUALITY, "node_modules"),
+		join(root, "node_modules"),
+		"dir",
+	)
+}
+
+const ruleIdsByFile = (root: string, results: ESLint.LintResult[]) =>
+	new Map(
+		results.map(({ filePath, messages }) => [
+			filePath.slice(root.length + 1),
+			messages.map(({ ruleId }) => ruleId).toSorted(),
+		]),
+	)
+
+export const lintConsumerProject = async (files: Files) => {
+	const root = mkdtempSync(join(tmpdir(), "quality-"))
+	try {
+		writeProject(root, files)
+		const eslint = new ESLint({
+			cwd: root,
+			overrideConfig: modules(
+				pathToFileURL(join(root, "eslint.config.mjs")),
+			),
+			overrideConfigFile: join(QUALITY, "eslint.config.mjs"),
+		})
+		return ruleIdsByFile(root, await eslint.lintFiles(Object.keys(files)))
+	} finally {
+		rmSync(root, { force: true, recursive: true })
+	}
+}
