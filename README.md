@@ -17,6 +17,8 @@ npm install dimitridumont/quality
 export { default } from "@hexa-web/quality/eslint"
 ```
 
+TypeScript files are linted with type information. A promise must be awaited or handled, an event handler must not return one, and a `switch` on a union must cover every member. Each file must belong to a `tsconfig.json`, and ESLint runs from the project root.
+
 Projects split into `src/modules/<module>/{domain,application,infrastructure,presentation}` add the boundary rules. A module reaches another one only through its `domain/**` or its `<module>.composition.ts`, and the domain imports nothing but `@/modules/shared`.
 
 ```js

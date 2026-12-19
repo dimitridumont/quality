@@ -22,6 +22,15 @@ const eslintConfig = defineConfig([
 		},
 	},
 	{
+		files: ["**/*.{ts,tsx,mts,cts}"],
+		languageOptions: { parserOptions: { projectService: true } },
+		rules: {
+			"@typescript-eslint/no-floating-promises": "error",
+			"@typescript-eslint/no-misused-promises": "error",
+			"@typescript-eslint/switch-exhaustiveness-check": "error",
+		},
+	},
+	{
 		files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
 		rules: {
 			"max-depth": ["error", 2],
