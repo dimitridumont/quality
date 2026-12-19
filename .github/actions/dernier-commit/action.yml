@@ -1,0 +1,15 @@
+name: Dernier commit de main
+description: Arrête le job quand main a avancé depuis le commit de ce run.
+
+runs:
+    using: composite
+    steps:
+        - shell: bash
+          env:
+              GH_TOKEN: ${{ github.token }}
+          run: |
+              tete=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+              if [ "$tete" != "$GITHUB_SHA" ]; then
+                  echo "::error::main a avancé jusqu'à $tete. Relancez plutôt le dernier run de livraison.yml."
+                  exit 1
+              fi
