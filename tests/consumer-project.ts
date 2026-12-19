@@ -40,6 +40,19 @@ const writeProject = (root: string, files: Files) => {
 	)
 }
 
+const inConsumerProject = async <Result>(
+	files: Files,
+	check: (root: string) => Promise<Result> | Result,
+) => {
+	const root = mkdtempSync(join(tmpdir(), "quality-"))
+	try {
+		writeProject(root, files)
+		return await check(root)
+	} finally {
+		rmSync(root, { force: true, recursive: true })
+	}
+}
+
 const ruleIdsByFile = (root: string, results: ESLint.LintResult[]) =>
 	new Map(
 		results.map(({ filePath, messages }) => [
@@ -48,10 +61,8 @@ const ruleIdsByFile = (root: string, results: ESLint.LintResult[]) =>
 		]),
 	)
 
-export const lintConsumerProject = async (files: Files) => {
-	const root = mkdtempSync(join(tmpdir(), "quality-"))
-	try {
-		writeProject(root, files)
+export const lintConsumerProject = (files: Files) =>
+	inConsumerProject(files, async (root) => {
 		const eslint = new ESLint({
 			cwd: root,
 			overrideConfig: modules(
@@ -60,7 +71,4 @@ export const lintConsumerProject = async (files: Files) => {
 			overrideConfigFile: join(QUALITY, "eslint.config.mjs"),
 		})
 		return ruleIdsByFile(root, await eslint.lintFiles(Object.keys(files)))
-	} finally {
-		rmSync(root, { force: true, recursive: true })
-	}
-}
+	})
