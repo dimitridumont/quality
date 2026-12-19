@@ -85,6 +85,37 @@ npx commitlint --edit "$1"
 }
 ```
 
+### GitHub Actions
+
+One workflow, called by every project: secret scan over the whole history, `npm audit` on production dependencies when the lockfile changed, lint, tests and knip when the project has them, then the build.
+
+```yaml
+# .github/workflows/verification.yml
+name: Vérification
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+        branches: [main]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: verification-${{ github.ref }}
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+    verifier:
+        permissions:
+            actions: read
+            contents: read
+        uses: dimitridumont/quality/.github/workflows/verification.yml@main
+```
+
+Add `with: { build: false }` when the build needs variables the CI does not have: the types are then checked with `next typegen` and `tsc`.
+
 ### Claude Code
 
 A `Stop` hook that sends Claude back to work until `tsc`, ESLint on the changed files and `npm test` pass. It only runs when files under `src` or `supabase` changed since the last green check.
