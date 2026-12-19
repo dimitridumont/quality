@@ -15,7 +15,8 @@ jobs:
         permissions:
             actions: read
             contents: read
-        uses: ./.github/workflows/verification.yml
+        # actionlint 1.7.12 refuse encore la syntaxe $/ que zizmor demande.
+        uses: ./.github/workflows/verification.yml # zizmor: ignore[self-repository]
         with:
             build: false
             typecheck: false
