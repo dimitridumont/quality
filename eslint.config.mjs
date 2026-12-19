@@ -26,7 +26,10 @@ const eslintConfig = defineConfig([
 		languageOptions: { parserOptions: { projectService: true } },
 		rules: {
 			"@typescript-eslint/no-floating-promises": "error",
-			"@typescript-eslint/no-misused-promises": "error",
+			"@typescript-eslint/no-misused-promises": [
+				"error",
+				{ checksVoidReturn: { attributes: false } },
+			],
 			"@typescript-eslint/switch-exhaustiveness-check": "error",
 		},
 	},
