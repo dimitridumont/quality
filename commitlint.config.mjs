@@ -7,6 +7,11 @@ const commitlintConfig = {
 		"body-max-line-length": [0],
 		"header-max-length": [0],
 		"subject-case": [0],
+		"type-enum": [
+			2,
+			"always",
+			[...conventional.rules["type-enum"][2], "content"],
+		],
 	},
 }
 

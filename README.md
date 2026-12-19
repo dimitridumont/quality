@@ -62,7 +62,7 @@ npx lint-staged
 
 ### commitlint
 
-Checks each commit message against Conventional Commits. Line lengths and subject case are not checked. The tool ships with this package.
+Checks each commit message against Conventional Commits. Line lengths and subject case are not checked. The `content` type is added for changes to the text or images of a site. The tool ships with this package.
 
 ```js
 // commitlint.config.mjs
