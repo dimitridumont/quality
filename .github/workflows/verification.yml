@@ -94,6 +94,9 @@ jobs:
 
             - run: npm run lint
 
+            # ESLint ne vérifie le format que du JS et du TS, Prettier vérifie aussi le Markdown, le JSON, le CSS et le YAML.
+            - run: npx --no-install prettier --check .
+
             - run: npm test --if-present
 
             - run: npm run knip --if-present

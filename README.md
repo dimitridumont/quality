@@ -106,7 +106,7 @@ npx commitlint --edit "$1"
 
 ### GitHub Actions
 
-One workflow, called by every project: secret scan over the whole history (with `.betterleaks.toml` when the project has one), actionlint and zizmor on the workflows, `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, tests and knip when the project has them, then the build.
+One workflow, called by every project: secret scan over the whole history (with `.betterleaks.toml` when the project has one), actionlint and zizmor on the workflows, `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, the Prettier check, tests and knip when the project has them, then the build.
 
 ```yaml
 # .github/workflows/verification.yml
