@@ -1,6 +1,6 @@
 {
 	"name": "@hexa-web/quality",
-	"version": "1.0.0",
+	"version": "1.1.0",
 	"description": "Shared ESLint, Prettier, TypeScript and lint-staged configs for Hexa Web projects",
 	"license": "MIT",
 	"type": "module",
@@ -15,7 +15,8 @@
 		"prettier.config.mjs",
 		"tsconfig.json",
 		"lint-staged.config.mjs",
-		".prettierignore"
+		".prettierignore",
+		"claude"
 	],
 	"dependencies": {
 		"eslint-config-next": "^16.0.7",

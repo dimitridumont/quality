@@ -56,3 +56,27 @@ export { default } from "@hexa-web/quality/eslint"
   }
 }
 ```
+
+### Claude Code
+
+A `Stop` hook that sends Claude back to work until `tsc`, ESLint on the changed files and `npm test` pass. It only runs when files under `src` or `supabase` changed since the last green check.
+
+```json
+// .claude/settings.json
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/node_modules/@hexa-web/quality/claude/verifier.sh\"",
+            "timeout": 180,
+            "statusMessage": "Typage, lint et tests..."
+          }
+        ]
+      }
+    ]
+  }
+}
+```
