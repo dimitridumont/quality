@@ -140,10 +140,13 @@ const eslintConfig = defineConfig([
 	},
 	globalIgnores([
 		".next/**",
+		".vercel/**",
 		"out/**",
 		"build/**",
 		"next-env.d.ts",
 		"public/**",
+		"src/lib/supabase/database.types.ts",
+		"supabase/.temp/**",
 	]),
 ])
 
