@@ -3,7 +3,6 @@ import nextTs from "eslint-config-next/typescript"
 import eslintConfigPrettier from "eslint-config-prettier"
 import perfectionist from "eslint-plugin-perfectionist"
 import eslintPluginPrettier from "eslint-plugin-prettier/recommended"
-import reactPlugin from "eslint-plugin-react"
 import unusedImports from "eslint-plugin-unused-imports"
 import { defineConfig, globalIgnores } from "eslint/config"
 
@@ -13,19 +12,12 @@ const eslintConfig = defineConfig([
 	eslintConfigPrettier,
 	eslintPluginPrettier,
 	{
-		plugins: {
-			react: reactPlugin,
-		},
+		files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
 		rules: {
 			"react/jsx-curly-brace-presence": [
 				"error",
 				{ children: "ignore", props: "never" },
 			],
-		},
-		settings: {
-			react: {
-				version: "detect",
-			},
 		},
 	},
 	{
