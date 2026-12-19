@@ -35,7 +35,7 @@ export default defineConfig([...quality, ...modules(import.meta.url)])
 ```json
 // package.json
 {
-  "prettier": "@hexa-web/quality/prettier"
+	"prettier": "@hexa-web/quality/prettier"
 }
 ```
 
@@ -44,9 +44,15 @@ export default defineConfig([...quality, ...modules(import.meta.url)])
 ```json
 // tsconfig.json
 {
-  "extends": "@hexa-web/quality/tsconfig",
-  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules"]
+	"extends": "@hexa-web/quality/tsconfig",
+	"include": [
+		"next-env.d.ts",
+		"**/*.ts",
+		"**/*.tsx",
+		".next/types/**/*.ts",
+		".next/dev/types/**/*.ts"
+	],
+	"exclude": ["node_modules"]
 }
 ```
 
@@ -57,9 +63,9 @@ Both tools ship with this package: do not add them to the project's `devDependen
 ```json
 // package.json
 {
-  "scripts": {
-    "prepare": "husky"
-  }
+	"scripts": {
+		"prepare": "husky"
+	}
 }
 ```
 
@@ -92,9 +98,9 @@ npx commitlint --edit "$1"
 ```json
 // package.json
 {
-  "scripts": {
-    "postinstall": "cp node_modules/@hexa-web/quality/.prettierignore .prettierignore"
-  }
+	"scripts": {
+		"postinstall": "cp node_modules/@hexa-web/quality/.prettierignore .prettierignore"
+	}
 }
 ```
 
@@ -149,7 +155,7 @@ jobs:
 A deployment job that is re-run stops when `main` has moved on since its commit:
 
 ```yaml
-            - uses: dimitridumont/quality/.github/actions/dernier-commit@<commit SHA of the tag> # vX.Y.Z
+- uses: dimitridumont/quality/.github/actions/dernier-commit@<commit SHA of the tag> # vX.Y.Z
 ```
 
 ### Claude Code
@@ -159,19 +165,19 @@ A `Stop` hook that sends Claude back to work until `tsc`, ESLint on the changed 
 ```json
 // .claude/settings.json
 {
-  "hooks": {
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "sh \"$CLAUDE_PROJECT_DIR/node_modules/@hexa-web/quality/claude/verifier.sh\"",
-            "timeout": 180,
-            "statusMessage": "Typage, lint et tests..."
-          }
-        ]
-      }
-    ]
-  }
+	"hooks": {
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"command": "sh \"$CLAUDE_PROJECT_DIR/node_modules/@hexa-web/quality/claude/verifier.sh\"",
+						"timeout": 180,
+						"statusMessage": "Typage, lint et tests..."
+					}
+				]
+			}
+		]
+	}
 }
 ```
