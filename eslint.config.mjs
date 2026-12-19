@@ -1,3 +1,4 @@
+import vitest from "@vitest/eslint-plugin"
 import nextVitals from "eslint-config-next/core-web-vitals"
 import nextTs from "eslint-config-next/typescript"
 import eslintConfigPrettier from "eslint-config-prettier"
@@ -36,6 +37,44 @@ const eslintConfig = defineConfig([
 					message: "Use functions and plain objects.",
 					selector: "ClassDeclaration",
 				},
+			],
+		},
+	},
+	{
+		files: ["src/**/*.{ts,tsx}"],
+		ignores: ["**/*.{test,spec}.{ts,tsx}"],
+		rules: {
+			"no-console": ["error", { allow: ["warn", "error"] }],
+		},
+	},
+	{
+		files: ["**/*.{test,spec}.{ts,tsx}"],
+		plugins: { vitest },
+		rules: {
+			"vitest/expect-expect": "error",
+			"vitest/max-expects": ["error", { max: 1 }],
+			"vitest/no-commented-out-tests": "error",
+			"vitest/no-conditional-expect": "error",
+			"vitest/no-conditional-in-test": "error",
+			"vitest/no-disabled-tests": "error",
+			"vitest/no-focused-tests": "error",
+			"vitest/no-identical-title": "error",
+			"vitest/no-restricted-vi-methods": [
+				"error",
+				{
+					doMock: "Use a fake typed by the port.",
+					fn: "Use a fake typed by the port.",
+					mock: "Use a fake typed by the port.",
+					spyOn: "Use a fake typed by the port.",
+					stubGlobal: "Inject the dependency.",
+					useFakeTimers: "Inject the clock.",
+				},
+			],
+			"vitest/no-standalone-expect": "error",
+			"vitest/valid-expect": ["error", { alwaysAwait: true }],
+			"vitest/valid-title": [
+				"error",
+				{ mustMatch: { it: "^should ", test: "^should " } },
 			],
 		},
 	},

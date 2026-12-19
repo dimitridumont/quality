@@ -19,6 +19,7 @@
 		"claude"
 	],
 	"dependencies": {
+		"@vitest/eslint-plugin": "^1.6.28",
 		"eslint-config-next": "^16.5.3",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-perfectionist": "^5.14.0",
