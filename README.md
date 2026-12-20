@@ -145,7 +145,7 @@ export default knipConfig
 
 ### GitHub Actions
 
-One workflow, called by every project: secret scan over the whole history (with `.betterleaks.toml` when the project has one), actionlint and zizmor on the workflows, `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, the Prettier check, tests and knip when the project has them, then the build.
+One workflow, called by every project: secret scan over the whole history (with the project's `.betterleaks.toml`, otherwise the default rules plus Supabase secret keys), actionlint and zizmor on the workflows, `npm audit` on production dependencies when the lockfile changed, then `db:lint`, lint, the Prettier check, tests and knip when the project has them, then the build.
 
 ```yaml
 # .github/workflows/verification.yml
@@ -174,7 +174,15 @@ jobs:
 
 A zizmor finding that is accepted on purpose gets a `# zizmor: ignore[<audit>]` comment on its line.
 
-Pin the commit SHA of a version tag. Dependabot moves the pin when a new version is tagged: give each project a `.github/dependabot.yml` with the `github-actions` ecosystem.
+Pin the commit SHA of a version tag, the version of `@hexa-web/quality` in `package-lock.json`. Dependabot does not update that dependency, so it ignores the pins too: bump both together.
+
+```yaml
+# .github/dependabot.yml
+- package-ecosystem: github-actions
+  directory: /
+  ignore:
+      - dependency-name: "dimitridumont/quality*"
+```
 
 Add `with: { build: false }` when the build needs variables the CI does not have: the types are then checked with `next typegen` and `tsc`.
 
