@@ -45,6 +45,11 @@ export default defineConfig([...quality, ...modules(import.meta.url)])
 // tsconfig.json
 {
 	"extends": "@hexa-web/quality/tsconfig",
+	"compilerOptions": {
+		"paths": {
+			"@/*": ["./src/*"]
+		}
+	},
 	"include": [
 		"next-env.d.ts",
 		"**/*.ts",
@@ -55,6 +60,8 @@ export default defineConfig([...quality, ...modules(import.meta.url)])
 	"exclude": ["node_modules"]
 }
 ```
+
+`paths` and `include` stay in the project: TypeScript resolves them from the file that declares them.
 
 ### lint-staged and husky
 
