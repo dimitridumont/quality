@@ -134,14 +134,7 @@ export default knipConfig
 
 ### .prettierignore
 
-```json
-// package.json
-{
-	"scripts": {
-		"postinstall": "cp node_modules/@hexa-web/quality/.prettierignore .prettierignore"
-	}
-}
-```
+Prettier cannot extend an ignore file. Copy this package's `.prettierignore` to the project root, then add the project's own entries below its lines, such as a generated file.
 
 ### GitHub Actions
 
