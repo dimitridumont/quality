@@ -1,6 +1,6 @@
 # @hexa-web/quality
 
-Shared ESLint, Prettier, TypeScript, lint-staged and commitlint configs for Hexa Web projects.
+Shared ESLint, Prettier, TypeScript, lint-staged, commitlint and knip configs for Hexa Web projects.
 
 ## Install
 
@@ -91,6 +91,38 @@ export { default } from "@hexa-web/quality/commitlint"
 ```sh
 # .husky/commit-msg
 npx commitlint --edit "$1"
+```
+
+### knip
+
+Reports unused files, exports and dependencies. The tool ships with this package. An export used in its own file is not reported. The config already covers the commitlint and lint-staged files and the `husky` and `knip` scripts.
+
+```json
+// package.json
+{
+	"scripts": {
+		"knip": "knip"
+	}
+}
+```
+
+```ts
+// knip.config.ts
+export { default } from "@hexa-web/quality/knip"
+```
+
+A project that needs more spreads the shared config and adds to it, for example the scripts run by hand. `entry` replaces knip's default entry files but keeps those of its plugins, such as Next.js pages:
+
+```ts
+// knip.config.ts
+import quality from "@hexa-web/quality/knip"
+
+const knipConfig = {
+	...quality,
+	entry: ["scripts/*.mjs"],
+}
+
+export default knipConfig
 ```
 
 ### .prettierignore

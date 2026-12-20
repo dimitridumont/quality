@@ -1,7 +1,7 @@
 {
 	"name": "@hexa-web/quality",
 	"version": "2.6.0",
-	"description": "Shared ESLint, Prettier, TypeScript, lint-staged and commitlint configs for Hexa Web projects",
+	"description": "Shared ESLint, Prettier, TypeScript, lint-staged, commitlint and knip configs for Hexa Web projects",
 	"license": "MIT",
 	"type": "module",
 	"exports": {
@@ -10,6 +10,10 @@
 		"./prettier": "./prettier.config.mjs",
 		"./tsconfig": "./tsconfig.json",
 		"./lint-staged": "./lint-staged.config.mjs",
+		"./knip": {
+			"types": "./knip.config.d.mts",
+			"default": "./knip.config.mjs"
+		},
 		"./commitlint": "./commitlint.config.mjs"
 	},
 	"files": [
@@ -18,6 +22,8 @@
 		"prettier.config.mjs",
 		"tsconfig.json",
 		"lint-staged.config.mjs",
+		"knip.config.mjs",
+		"knip.config.d.mts",
 		"commitlint.config.mjs",
 		".prettierignore",
 		"claude"
@@ -36,6 +42,7 @@
 		"eslint-plugin-prettier": "^5.5.7",
 		"eslint-plugin-unused-imports": "^4.4.1",
 		"husky": "^9.1.7",
+		"knip": "6.55.0",
 		"lint-staged": "^17.7.0",
 		"prettier": "^3.10.3",
 		"prettier-plugin-tailwindcss": "^0.8.1"

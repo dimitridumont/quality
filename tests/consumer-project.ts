@@ -1,6 +1,8 @@
+import { spawnSync } from "node:child_process"
 import {
 	mkdirSync,
 	mkdtempSync,
+	readdirSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -10,6 +12,7 @@ import { dirname, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
 import { ESLint } from "eslint"
+import type { JSONReport, JSONReportEntry } from "knip"
 import ts from "typescript"
 
 import modules from "../eslint.modules.mjs"
@@ -44,11 +47,12 @@ const writeProject = (root: string, files: Files) => {
 		mkdirSync(dirname(join(root, path)), { recursive: true })
 		writeFileSync(join(root, path), content)
 	})
-	symlinkSync(
-		join(QUALITY, "node_modules"),
-		join(root, "node_modules"),
-		"dir",
+	const modules = join(root, "node_modules")
+	mkdirSync(join(modules, "@hexa-web"), { recursive: true })
+	readdirSync(join(QUALITY, "node_modules")).forEach((name) =>
+		symlinkSync(join(QUALITY, "node_modules", name), join(modules, name)),
 	)
+	symlinkSync(QUALITY, join(modules, "@hexa-web", "quality"), "dir")
 }
 
 const inConsumerProject = async <Result>(
@@ -109,6 +113,45 @@ export const typecheckConsumerProject = (files: Files) =>
 					)
 					.map(({ code }) => code)
 					.toSorted((left, right) => left - right),
+			]),
+		)
+	})
+
+const KNIP = join(QUALITY, "node_modules", "knip", "bin", "knip.js")
+
+const ISSUE_TYPES = [
+	"binaries",
+	"dependencies",
+	"devDependencies",
+	"exports",
+	"files",
+	"types",
+	"unlisted",
+	"unresolved",
+] as const
+
+const issuesOf = (entry: JSONReportEntry) =>
+	ISSUE_TYPES.flatMap((type) =>
+		(entry[type] ?? []).map(({ name }) =>
+			type === "files" ? type : `${type}:${name}`,
+		),
+	)
+
+export const knipConsumerProject = (files: Files) =>
+	inConsumerProject(files, (root) => {
+		const { stdout } = spawnSync(
+			process.execPath,
+			[KNIP, "--reporter", "json"],
+			{ cwd: root, encoding: "utf8" },
+		)
+		const { issues } = JSON.parse(stdout) as JSONReport
+		return new Map(
+			Object.keys(files).map((file) => [
+				file,
+				issues
+					.filter((entry) => entry.file === file)
+					.flatMap(issuesOf)
+					.toSorted(),
 			]),
 		)
 	})

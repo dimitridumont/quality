@@ -28,6 +28,12 @@ const CASES = [
 		situation: "code follows a return",
 	},
 	{
+		code: 'import quality from "@hexa-web/quality/knip"\n\nexport default {\n\t...quality,\n\tignoreBinaries: [...quality.ignoreBinaries, "prettier"],\n}\n',
+		codes: [],
+		file: "knip.config.ts",
+		situation: "a project extends the knip config",
+	},
+	{
 		code: "export const loop = () => {\n\tunused: for (const value of [1]) {\n\t\tconsole.warn(value)\n\t}\n}\n",
 		codes: [7028],
 		file: "src/loop.ts",
