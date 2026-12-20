@@ -197,6 +197,17 @@ A deployment job that is re-run stops when `main` has moved on since its commit:
 - uses: dimitridumont/quality/.github/actions/dernier-commit@<commit SHA of the tag> # vX.Y.Z
 ```
 
+A Supabase backup dumps the linked database, fails when the dump is empty or misses `auth.users` or the business table, then encrypts it with the project's `sauvegarde.age.pub`. The Supabase CLI must be installed and linked first.
+
+```yaml
+- uses: dimitridumont/quality/.github/actions/supabase-snapshot@<commit SHA of the tag> # vX.Y.Z
+  with:
+      sortie: snapshot.tar.gz.age
+      table: interventions
+```
+
+Before the very first migration, `base-vierge-admise: "true"` accepts a database without the business table. The daily backup never sets it.
+
 ### Claude Code
 
 A `Stop` hook that sends Claude back to work until `tsc`, ESLint on the changed files and `npm test` pass. It only runs when files under `src` or `supabase` changed since the last green check.

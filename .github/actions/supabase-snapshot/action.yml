@@ -1,0 +1,28 @@
+name: Snapshot Supabase
+description: Dumpe le schéma et les données de la base liée, vérifie que le dump atteint auth.users et la table métier, puis le chiffre avec sauvegarde.age.pub. La CLI Supabase doit être installée et liée au projet.
+
+inputs:
+    sortie:
+        description: Fichier chiffré à écrire, par exemple snapshot.tar.gz.age.
+        required: true
+    table:
+        description: Table du schéma public qu'un dump valide contient, par exemple interventions.
+        required: true
+    base-vierge-admise:
+        description: À true avant la première migration, quand la table métier n'existe pas encore. Jamais pour la sauvegarde quotidienne.
+        default: "false"
+
+runs:
+    using: composite
+    steps:
+        - name: Installer age
+          shell: bash
+          run: sudo apt-get update && sudo apt-get install -y age
+
+        - name: Dumper, vérifier et chiffrer
+          shell: bash
+          env:
+              SORTIE: ${{ inputs.sortie }}
+              TABLE: ${{ inputs.table }}
+              BASE_VIERGE_ADMISE: ${{ inputs.base-vierge-admise }}
+          run: bash "$GITHUB_ACTION_PATH/snapshot.sh"
