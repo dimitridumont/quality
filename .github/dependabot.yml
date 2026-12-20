@@ -2,7 +2,8 @@ version: 2
 
 updates:
     - package-ecosystem: github-actions
-      directory: /
+      # / ne couvre que .github/workflows et un action.yml à la racine.
+      directories: [/, /.github/actions/*]
       schedule:
           interval: weekly
       cooldown:
