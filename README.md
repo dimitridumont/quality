@@ -209,6 +209,15 @@ A Supabase backup dumps the linked database, fails when the dump is empty or mis
 
 Before the very first migration, `base-vierge-admise: "true"` accepts a database without the business table. The daily backup never sets it.
 
+A Supabase Storage backup downloads a bucket, fails when files are missing, encrypts it with `sauvegarde.age.pub` and publishes it as a GitHub release tagged `<bucket>-<date>`. It then deletes the releases beyond `garder`. An empty bucket fails the job, unless `bucket-vide-admis: "true"` while the project has no file yet. The Supabase CLI must be installed and linked first, and the job needs `contents: write`.
+
+```yaml
+- uses: dimitridumont/quality/.github/actions/supabase-stockage@<commit SHA of the tag> # vX.Y.Z
+  with:
+      bucket: photos
+      garder: 2
+```
+
 ### Claude Code
 
 A `Stop` hook that sends Claude back to work until `tsc`, ESLint on the changed files and `npm test` pass. It only runs when files under `src` or `supabase` changed since the last green check.

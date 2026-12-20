@@ -1,0 +1,67 @@
+name: Archive du stockage Supabase
+description: Télécharge un bucket du projet lié, vérifie que rien ne manque, le chiffre avec sauvegarde.age.pub et le publie en release GitHub. Les plus anciennes archives sont retirées. La CLI Supabase doit être installée et liée au projet, et le job doit avoir contents write.
+
+inputs:
+    bucket:
+        description: Bucket à archiver, par exemple photos. Il préfixe aussi le tag des releases.
+        required: true
+    garder:
+        description: Nombre d'archives gardées, la nouvelle comprise.
+        required: true
+    bucket-vide-admis:
+        description: À true tant que le projet n'a encore reçu aucun fichier. Sinon un bucket vide fait échouer le job, car il signale un bucket effacé ou un projet mal relié.
+        default: "false"
+    token:
+        description: Jeton qui crée et retire les releases.
+        default: ${{ github.token }}
+
+runs:
+    using: composite
+    steps:
+        - name: Installer age
+          shell: bash
+          run: sudo apt-get update && sudo apt-get install -y age
+
+        - name: Télécharger et chiffrer
+          id: archive
+          shell: bash
+          env:
+              BUCKET: ${{ inputs.bucket }}
+              GARDER: ${{ inputs.garder }}
+              BUCKET_VIDE_ADMIS: ${{ inputs.bucket-vide-admis }}
+          run: bash "$GITHUB_ACTION_PATH/archive.sh"
+
+        - name: Publier
+          if: steps.archive.outputs.fichiers != '0'
+          shell: bash
+          env:
+              GH_TOKEN: ${{ inputs.token }}
+              BUCKET: ${{ inputs.bucket }}
+              FICHIERS: ${{ steps.archive.outputs.fichiers }}
+              QUAND: ${{ steps.archive.outputs.quand }}
+              TAILLE: ${{ steps.archive.outputs.taille }}
+          # Une release plutôt qu'un artefact : l'archive dépasse le quota de
+          # 500 Mo des artefacts. Elle reste en brouillon tant que toutes ses
+          # parties ne sont pas envoyées.
+          run: |
+              gh release create "$BUCKET-$QUAND" "$BUCKET.tar.age.part-"* \
+                  --draft --title "${BUCKET^} $QUAND" --notes "$FICHIERS fichiers, $TAILLE"
+              gh release edit "$BUCKET-$QUAND" --draft=false --latest=false
+
+        - name: Retirer les anciennes archives
+          if: steps.archive.outputs.fichiers != '0'
+          shell: bash
+          env:
+              GH_TOKEN: ${{ inputs.token }}
+              BUCKET: ${{ inputs.bucket }}
+              GARDER: ${{ inputs.garder }}
+              QUAND: ${{ steps.archive.outputs.quand }}
+          # Après la publication : si elle échoue, les anciennes restent.
+          run: |
+              gh release list --limit 100 --json tagName,isDraft \
+                  --jq '.[] | select(.isDraft) | .tagName' |
+                  { grep -E "^$BUCKET-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$" || true; } | { grep -vxF "$BUCKET-$QUAND" || true; } |
+                  xargs -r -I {} gh release delete {} --yes
+              gh release list --limit 100 --exclude-drafts --json tagName --jq '.[].tagName' |
+                  { grep -E "^$BUCKET-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}$" || true; } | sort -r | tail -n +$((GARDER + 1)) |
+                  xargs -r -I {} gh release delete {} --yes --cleanup-tag
