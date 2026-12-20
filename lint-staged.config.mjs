@@ -1,6 +1,6 @@
 const lintStagedConfig = {
-	"*.{json,md,css}": ["prettier --write"],
-	"*.{ts,tsx}": ["eslint --fix", "prettier --write"],
+	"*.{css,html,json,md,mdx,yaml,yml}": ["prettier --write"],
+	"*.{js,jsx,mjs,ts,tsx,mts,cts}": ["eslint --fix", "prettier --write"],
 }
 
 export default lintStagedConfig

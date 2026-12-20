@@ -26,7 +26,7 @@ echec() {
 	exit 2
 }
 
-modifies=$({ git diff --name-only --diff-filter=d "$base" -- src; git ls-files -o --exclude-standard src; } | grep -E '\.(ts|tsx|mjs)$')
+modifies=$({ git diff --name-only --diff-filter=d "$base" -- src; git ls-files -o --exclude-standard src; } | grep -E '\.(js|jsx|mjs|ts|tsx|mts|cts)$')
 
 sortie=$(npx tsc --noEmit -p . 2>&1) || echec "Le typage (tsc)" "$sortie"
 if [ -n "$modifies" ]; then
