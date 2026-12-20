@@ -102,6 +102,42 @@ export const CASES: Case[] = [
 		situation: "a class is declared",
 	},
 	{
+		code: "export type Account = { id: string }\n\nexport interface Invoice {\n\tid: string\n}\n",
+		file: "src/invoice.ts",
+		ruleIds: ["no-restricted-syntax"],
+		situation: "an interface is declared",
+	},
+	{
+		code: "declare global {\n\tinterface Window {\n\t\tready: boolean\n\t}\n}\n\nexport {}\n",
+		file: "src/window.ts",
+		ruleIds: [],
+		situation: "an interface augments a global declaration",
+	},
+	{
+		code: 'declare module "vitest" {\n\texport interface ProvidedContext {\n\t\ttoken: string\n\t}\n}\n\nexport {}\n',
+		file: "src/context.ts",
+		ruleIds: [],
+		situation: "an interface augments a module",
+	},
+	{
+		code: "export const length = (value: string | undefined) => value!.length\n",
+		file: "src/length.ts",
+		ruleIds: ["@typescript-eslint/no-non-null-assertion"],
+		situation: "a value is asserted non-null",
+	},
+	{
+		code: "export const read = (load: () => number) => {\n\ttry {\n\t\treturn load()\n\t} catch {}\n\n\treturn 0\n}\n",
+		file: "src/read.ts",
+		ruleIds: ["no-empty"],
+		situation: "a catch block is empty",
+	},
+	{
+		code: "export const save = (store: () => void) => {\n\ttry {\n\t\tstore()\n\t} catch {\n\t\t// The value is kept for this page only.\n\t}\n}\n",
+		file: "src/save.ts",
+		ruleIds: [],
+		situation: "an empty catch block says why it ignores the error",
+	},
+	{
 		code: "export const pick = (a: boolean, b: boolean, c: boolean) => {\n\tif (a) {\n\t\tif (b) {\n\t\t\tif (c) {\n\t\t\t\treturn 1\n\t\t\t}\n\t\t}\n\t}\n\treturn 0\n}\n",
 		file: "src/pick.ts",
 		ruleIds: ["max-depth"],
@@ -167,6 +203,15 @@ export const CASES: Case[] = [
 		ruleIds: ["vitest/no-restricted-vi-methods"],
 		situation: "a test uses vi.fn",
 	},
+	...[
+		["setSystemTime", "vi.setSystemTime(new Date(0))"],
+		["stubEnv", 'vi.stubEnv("TZ", "UTC")'],
+	].map(([method, call]) => ({
+		code: `import { expect, it, vi } from "vitest"\n\nit("should read the date when it is set", () => {\n\t${call}\n\n\texpect(2 * 2).toBe(4)\n})\n`,
+		file: `src/${method}.test.ts`,
+		ruleIds: ["vitest/no-restricted-vi-methods"],
+		situation: `a test uses vi.${method}`,
+	})),
 	...[
 		["toBeTruthy", "expect(2 * 2).toBeTruthy()"],
 		["toBeFalsy", "expect(2 * 0).toBeFalsy()"],

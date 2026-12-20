@@ -65,6 +65,7 @@ const eslintConfig = defineConfig([
 				"error",
 				{ checksVoidReturn: { attributes: false } },
 			],
+			"@typescript-eslint/no-non-null-assertion": "error",
 			"@typescript-eslint/no-redundant-type-constituents": "error",
 			"@typescript-eslint/only-throw-error": "error",
 			"@typescript-eslint/prefer-promise-reject-errors": "error",
@@ -81,6 +82,7 @@ const eslintConfig = defineConfig([
 		rules: {
 			"max-depth": ["error", 2],
 			"no-else-return": ["error", { allowElseIf: false }],
+			"no-empty": "error",
 			"no-restricted-syntax": [
 				"error",
 				{
@@ -91,6 +93,12 @@ const eslintConfig = defineConfig([
 				{
 					message: "Use functions and plain objects.",
 					selector: "ClassDeclaration",
+				},
+				{
+					message:
+						"Use a type. An interface only augments a declaration, inside declare global or declare module.",
+					selector:
+						"TSInterfaceDeclaration:not(TSModuleDeclaration TSInterfaceDeclaration)",
 				},
 			],
 		},
@@ -121,7 +129,9 @@ const eslintConfig = defineConfig([
 					doMock: "Use a fake typed by the port.",
 					fn: "Use a fake typed by the port.",
 					mock: "Use a fake typed by the port.",
+					setSystemTime: "Inject the clock.",
 					spyOn: "Use a fake typed by the port.",
+					stubEnv: "Inject the dependency.",
 					stubGlobal: "Inject the dependency.",
 					useFakeTimers: "Inject the clock.",
 				},
