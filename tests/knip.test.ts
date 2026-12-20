@@ -55,6 +55,25 @@ const CASES = [
 		issues: ["files"],
 		situation: "no file imports it",
 	},
+	{
+		code: 'import { Button } from "./components/ui/button"\nimport type { Database } from "./lib/supabase/database.types"\n\nexport const render = (database: Database) => Button(database)\n',
+		file: "src/main.ts",
+		issues: [],
+		situation: "a file uses a shadcn component and the Supabase types",
+	},
+	{
+		code: "export type Database = { name: string }\n\nexport type Json = string\n\nexport const Constants = {}\n",
+		file: "src/lib/supabase/database.types.ts",
+		issues: [],
+		situation:
+			"the generated Supabase types export more than the project uses",
+	},
+	{
+		code: "export const Button = (props: object) => props\n\nexport const buttonVariants = {}\n\nexport type ButtonProps = object\n",
+		file: "src/components/ui/button.ts",
+		issues: [],
+		situation: "a shadcn component exports more than the project uses",
+	},
 ]
 
 describe("knip config", () => {

@@ -102,7 +102,7 @@ npx commitlint --edit "$1"
 
 ### knip
 
-Reports unused files, exports and dependencies. The tool ships with this package. An export used in its own file is not reported. The config already covers the commitlint and lint-staged files and the `husky` and `knip` scripts.
+Reports unused files, exports and dependencies. The tool ships with this package. An export used in its own file is not reported. The config already covers the commitlint and lint-staged files, the `husky` and `knip` scripts, and the exports that generated code leaves unused: shadcn components in `src/components/ui` and Supabase types in `src/lib/supabase/database.types.ts`.
 
 ```json
 // package.json
@@ -118,7 +118,7 @@ Reports unused files, exports and dependencies. The tool ships with this package
 export { default } from "@hexa-web/quality/knip"
 ```
 
-A project that needs more spreads the shared config and adds to it, for example the scripts run by hand. `entry` replaces knip's default entry files but keeps those of its plugins, such as Next.js pages:
+A project that needs more spreads the shared config and adds to it, for example the scripts run by hand. A key the project sets replaces the shared one: spread it too, as in `ignoreBinaries: [...quality.ignoreBinaries, "prettier"]`. `entry` replaces knip's default entry files but keeps those of its plugins, such as Next.js pages:
 
 ```ts
 // knip.config.ts
