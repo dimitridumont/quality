@@ -78,6 +78,12 @@ export const CASES: Case[] = [
 		situation: "a union repeats a member",
 	},
 	{
+		code: "/** @deprecated Use next. */\nconst previous = () => 1\n\nexport const value = previous()\n",
+		file: "src/deprecated.ts",
+		ruleIds: ["@typescript-eslint/no-deprecated"],
+		situation: "a deprecated function is called",
+	},
+	{
 		code: 'export type Value = "open" | string\n',
 		file: "src/redundant.ts",
 		ruleIds: ["@typescript-eslint/no-redundant-type-constituents"],
@@ -173,7 +179,6 @@ export const CASES: Case[] = [
 		],
 		["toBeInstanceOf", "expect(new Date(0)).toBeInstanceOf(Date)"],
 		["not.toThrow", "expect(() => 2 * 2).not.toThrow()"],
-		["not.toThrowError", "expect(() => 2 * 2).not.toThrowError()"],
 		["not.toContain", "expect([2 * 2]).not.toContain(5)"],
 	].map(([matcher, assertion]) => ({
 		code: `${VITEST_IMPORT}it("should double the value when it is positive", () => {\n\t${assertion}\n})\n`,
@@ -181,6 +186,15 @@ export const CASES: Case[] = [
 		ruleIds: ["vitest/no-restricted-matchers"],
 		situation: `a test asserts with ${matcher}`,
 	})),
+	{
+		code: `${VITEST_IMPORT}it("should double the value when it is positive", () => {\n\texpect(() => 2 * 2).not.toThrowError()\n})\n`,
+		file: "src/not.toThrowError.test.ts",
+		ruleIds: [
+			"@typescript-eslint/no-deprecated",
+			"vitest/no-restricted-matchers",
+		],
+		situation: "a test asserts with the deprecated not.toThrowError",
+	},
 	...[
 		["resolves.toBeDefined", "Promise.resolve(4)).resolves.toBeDefined()"],
 		[
