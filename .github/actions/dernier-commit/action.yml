@@ -10,6 +10,6 @@ runs:
           run: |
               tete=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
               if [ "$tete" != "$GITHUB_SHA" ]; then
-                  echo "::error::main a avancé jusqu'à $tete. Relancez plutôt le dernier run de livraison.yml."
+                  echo "::error::main a avancé jusqu'à $tete. Relancez plutôt le dernier run du workflow $GITHUB_WORKFLOW."
                   exit 1
               fi
