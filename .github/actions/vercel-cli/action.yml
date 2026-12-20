@@ -1,0 +1,38 @@
+name: CLI Vercel
+description: Installe la CLI Vercel à la version fixée et l'ajoute au PATH. Node doit être installé.
+
+inputs:
+    version:
+        description: Version exacte de la CLI.
+        default: 68.0.0
+
+runs:
+    using: composite
+    steps:
+        - name: Version de Node
+          id: node
+          shell: bash
+          run: echo "version=$(node --version)" >>"$GITHUB_OUTPUT"
+
+        - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+          id: cache
+          with:
+              path: ~/cli-vercel
+              key: cli-vercel-${{ inputs.version }}-node-${{ steps.node.outputs.version }}-${{ runner.os }}-${{ runner.arch }}
+
+        # La CLI n'entre pas dans package-lock.json : sa version est fixée, ses dépendances non.
+        - name: Installer la CLI
+          if: steps.cache.outputs.cache-hit != 'true'
+          shell: bash
+          env:
+              VERSION: ${{ inputs.version }}
+          run: npm install --prefix ~/cli-vercel --no-audit --no-fund "vercel@$VERSION" # zizmor: ignore[adhoc-packages]
+
+        # Le chemin écrit dans GITHUB_PATH est fixe, aucune donnée externe n'y entre.
+        - name: Vérifier la version et l'ajouter au PATH
+          shell: bash
+          env:
+              VERSION: ${{ inputs.version }}
+          run: | # zizmor: ignore[github-env]
+              test "$("$HOME/cli-vercel/node_modules/.bin/vercel" --version 2>/dev/null)" = "$VERSION"
+              echo "$HOME/cli-vercel/node_modules/.bin" >>"$GITHUB_PATH"

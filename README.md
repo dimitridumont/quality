@@ -218,6 +218,12 @@ A Supabase Storage backup downloads a bucket, fails when files are missing, encr
       garder: 2
 ```
 
+A deployment job installs the Vercel CLI at the version pinned in the action, cached and added to `PATH`. Node must be set up first.
+
+```yaml
+- uses: dimitridumont/quality/.github/actions/vercel-cli@<commit SHA of the tag> # vX.Y.Z
+```
+
 ### Claude Code
 
 A `Stop` hook that sends Claude back to work until `tsc`, ESLint on the changed files and `npm test` pass. It only runs when files under `src` or `supabase` changed since the last green check.
