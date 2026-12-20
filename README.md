@@ -186,7 +186,7 @@ Two more inputs, both `true` by default:
 - `audit: false` delivers despite a vulnerability in production dependencies, for example from a `workflow_dispatch` input.
 - `typecheck: false` skips `tsc` when `build` is `false` and another job already builds the project.
 
-Projects that test their database call a second workflow. It starts Supabase locally, writes its keys to `.env.local` and runs `npm run test:supabase`.
+Projects that test their database call a second workflow. It starts Supabase locally, fails when `npm run db:types` changes a committed file, writes its keys to `.env.local` and runs `npm run test:supabase`.
 
 ```yaml
 jobs:

@@ -1,6 +1,6 @@
 name: Tests Supabase
 
-# Appelé par les projets qui testent leur base : Supabase local, puis npm run test:supabase.
+# Appelé par les projets qui testent leur base : Supabase local, types régénérés par npm run db:types, puis npm run test:supabase.
 on:
     workflow_call:
 
@@ -27,6 +27,11 @@ jobs:
             - run: >
                   npx supabase start
                   --exclude studio,postgres-meta,edge-runtime,logflare,vector,realtime,mailpit
+
+            - name: Vérifier que les types de la base suivent les migrations
+              run: |
+                  npm run db:types --if-present
+                  git diff --exit-code
 
             - run: >
                   npx supabase status -o env
